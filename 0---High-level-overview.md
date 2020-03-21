@@ -1,0 +1,115 @@
+![](https://github.com/diningphil/PyDGN/blob/master/images/high-level.png)
+
+Using PyDGN is very simple, and it only requires an initial data preparation step before configuring and launching the experiment.
+
+## Step 1: Data preparation
+
+To prepare the data necessary for the experiments, we rely on a YAML configuration file like this one:
+```yaml
+root: DATA
+name: NCI1
+class_name: datasets.datasets.TUDataset  
+inner_folds: 1
+outer_folds: 1
+seed: 42
+pre_filter: null
+transform: null
+```
+In particular:
+* root &#8594; the folder in which the dataset will be stored
+* name &#8594; the name of the dataset
+* class_name &#8594; the class that is responsible for the creation of the dataset
+* inner_folds &#8594; the folds to use for model selection (find the best hyper-parameters). 1 means Hold-out, and >1 means K-fold
+* outer_folds &#8594; the folds to use for risk assessment (estimate the model true generalization capabilities). 1 means Hold-out, and >1 means K-fold
+* seed &#8594; the seed used (it is machine-dependent)
+* pre_filter &#8594; WORK IN PROGRESS. Should preprocess the data before storing on disk
+* transform &#8594; WORK IN PROGRESS. Should preprocess the data every time a sample is requested
+
+
+Note that this will also create a ``SPLITS`` folder in which the splits indices will be saved. This folder is created in the PyDGN repository path to allow for the easy commit of the splits.
+
+At this point, it is sufficient to run ``python PrepareDataset.py --config-file [your-config-file.yml]`` to create the dataset and the splits.
+
+## Step 2: Experiment configuration
+Similarly, we need a YAML configuration for the experiment, where we specify some meta-level information as well as all the configurations that should be tried during model selection:
+
+```yaml
+model: models.dgns.ToyDGN.ToyDGN
+experiment: supervised
+higher_results_are_better: True
+dataset-getter: datasets.provider.DataProvider
+device: cpu
+grid:
+  supervised_config:
+    batch_size:
+      - 32
+    epochs:
+      - 20
+    dim_embedding:  # optional argument that is passed to ToyDGN
+      - 32
+    num_layers:  # optional argument that is passed to ToyDGN
+      - 2
+    aggregation:  # optional argument that is passed to ToyDGN
+      - mean
+    optimizer:
+      -
+        class_name: training.core.callback.optimizer.Optimizer
+        args:
+          optimizer_class_name: torch.optim.Adam
+          lr: 0.01
+          weight_decay: 0.
+
+    scheduler:
+      - null
+    loss:
+      - training.core.callback.loss.MulticlassClassificationLoss
+    scorer:
+      - training.core.callback.score.MulticlassAccuracyScore
+    predictor:
+      - models.predictors.GraphPredictor.LinearGraphPredictor
+    wrapper:
+      - training.core.engine.TrainingEngine
+    gradient_clipping:
+      - null
+    dropout:
+      - 0.
+    early_stopper:
+      - 
+        class_name:
+          - training.core.callback.early_stopping.PatienceEarlyStopper
+        args:
+          patience:
+            - 5
+          monitor: val_loss
+          mode: min
+    shuffle:
+      - True
+```
+In particular, the keys that are necessary for the library to work are:
+
+* model &#8594; the DGN to be trained
+* experiment &#8594; specify the kind of experiment: supervised/semi-supervised/incremental (see LaunchExperiments.py)
+* higher_results_are_better &#8594; whether the model selection should select the configuration with the highest or lowest scores
+* dataset-getter &#8594; the class that will be responsible for providing the correct subset of the data according to the pre-generated splits.
+* device &#8594; the device on which to run. For multiprocessing, use cpu.
+* grid &#8594; below this field we specify the configurations to try at model selection time in the form of a grid search
+* supervised_config &#8594; this is the name of the field holding the supervised learning configurations. For semi-supervised learning, there will be two of these fields, namely *unsupervised_config* and *supervised_config*. Instead, incremental architectures need a *layer_config* key. You can have a look at the configuration sample files to get an idea.
+* batch_size &#8594; mini-batch size
+* epochs &#8594; training epochs
+* optimizer &#8594; the optimizer, which must be one of (or subclass) those defined in ``training.core.callback.optimizer``.
+* loss &#8594; the loss, which must be one of (or subclass) those defined in ``training.core.callback.loss``.
+* scorer &#8594; the scorer, which must be one of (or subclass) those defined in ``training.core.callback.score``.
+* predictor &#8594; if you want to clearly separate a DGN from the part of the network that classifies a node/graph embedding, you can rely on this predictor field. The class will be passed on to the DGN when initializing it.
+* early_stopper &#8594; the early stopper, which must be one of (or subclass) those defined in ``training.core.callback.early_stopping``.
+* wrapper &#8594; the class responsible for training. See training.core.engine or the [wiki](https://github.com/diningphil/PyDGN/wiki/5--Training-engine) for more info.
+
+## Step 3: Launch the experiment!
+
+All is left is to launch the experiment. Assume we created the splits for a 10-fold risk assessment procedure with an inner hold-out model selection procedure. Then, you can launch your experiments in parallel by simply typing
+
+```bash
+python Launch_Experiments.py --config-file your_exp_config_file.yml --data-root DATA --dataset-name NCI1 --outer-folds 10 --inner-folds 1 --final-training-runs 1 --outer-processes 10 --inner-processes 3 --debug
+```
+Whe everything works, remove the ``--debug`` option. This will create 30 processes that will run in parallel the 10 different model selections, i.e, 3 processes for each outer fold.
+
+Note that ``device: ``cuda is supported, but only in ``--debug`` mode, i.e., sequential execution. Multiprocessing on GPU is not supported yet, but we are planning to extend the library in this direction. **Contributions are welcome too!**
