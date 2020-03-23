@@ -31,6 +31,9 @@ Note that this will also create a ``SPLITS`` folder in which the splits indices 
 
 At this point, it is sufficient to run ``python PrepareDataset.py --config-file [your-config-file.yml]`` to create the dataset and the splits.
 
+### Important Remark 
+If you change some options in the dataset configuration file, e.g. ``other_args``, you have to delete the dataset folder before running the command, otherwise the dataset will not be processed again.
+
 ## Step 2: Experiment configuration
 Similarly, we need a YAML configuration for the experiment, where we specify some meta-level information as well as all the configurations that should be tried during model selection:
 
