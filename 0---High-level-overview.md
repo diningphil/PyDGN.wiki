@@ -12,8 +12,8 @@ class_name: datasets.datasets.TUDataset
 inner_folds: 1
 outer_folds: 1
 seed: 42
-pre_filter: null
-transform: null
+other_args:
+  use_node_attr: False  # no effect on NCI1, it is just an example
 ```
 In particular:
 * root &#8594; the folder in which the dataset will be stored
@@ -22,6 +22,7 @@ In particular:
 * inner_folds &#8594; the folds to use for model selection (find the best hyper-parameters). 1 means Hold-out, and >1 means K-fold
 * outer_folds &#8594; the folds to use for risk assessment (estimate the model true generalization capabilities). 1 means Hold-out, and >1 means K-fold
 * seed &#8594; the seed used (it is machine-dependent)
+* other_args &#8594; dictionary that will be passed as part of the kwargs to the dataset class of *class_name*
 * pre_filter &#8594; WORK IN PROGRESS. Should preprocess the data before storing on disk
 * transform &#8594; WORK IN PROGRESS. Should preprocess the data every time a sample is requested
 
