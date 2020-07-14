@@ -7,18 +7,20 @@ Using PyDGN is very simple, and it only requires an initial data preparation ste
 To prepare the data necessary for the experiments, we rely on a YAML configuration file like this one:
 ```yaml
 root: DATA
-name: NCI1
-class_name: datasets.datasets.TUDataset  
+name: PROTEINS
+class_name: datasets.datasets.TUDataset
+splitter: datasets.splitter.Splitter  # default
 inner_folds: 1
-outer_folds: 1
+outer_folds: 10
 seed: 42
 other_args:
-  use_node_attr: False  # no effect on NCI1, it is just an example
+  use_node_attr: False # optional arguments that is passed to TUDataset
 ```
 In particular:
 * root &#8594; the folder in which the dataset will be stored
 * name &#8594; the name of the dataset
 * class_name &#8594; the class that is responsible for the creation of the dataset
+* splitter &#8594; the class that is responsible for the splitting of the dataset
 * inner_folds &#8594; the folds to use for model selection (find the best hyper-parameters). 1 means Hold-out, and >1 means K-fold
 * outer_folds &#8594; the folds to use for risk assessment (estimate the model true generalization capabilities). 1 means Hold-out, and >1 means K-fold
 * seed &#8594; the seed used (it is machine-dependent)
@@ -45,6 +47,7 @@ dataset-getter: datasets.provider.DataProvider
 device: cpu
 grid:
   supervised_config:
+    checkpoint: True  # Whether to store the *last* checkpoint to stop and resume experiments 
     batch_size:
       - 32
     epochs:
@@ -84,8 +87,10 @@ grid:
         args:
           patience:
             - 5
-          monitor: val_loss
-          mode: min
+          # Should be the name of the main scorer
+          monitor: validation_Multiclass Accuracy  # (train_,validation_)[name_of_the_scorer_or_loss_to_monitor]
+          mode: max
+          checkpoint: True  # Whether to store the *best* checkpoint found so far
     shuffle:
       - True
 ```
@@ -112,8 +117,8 @@ In particular, the keys that are necessary for the library to work are:
 All is left is to launch the experiment. Assume we created the splits for a 10-fold risk assessment procedure with an inner hold-out model selection procedure. Then, you can launch your experiments in parallel by simply typing
 
 ```bash
-python Launch_Experiments.py --config-file your_exp_config_file.yml --data-root DATA --dataset-name NCI1 --outer-folds 10 --inner-folds 1 --final-training-runs 1 --outer-processes 10 --inner-processes 3 --debug
+python Launch_Experiments.py --config-file [your_exp_config_file.yml] --data-splits SPLITS/PROTEINS/PROTEINS_outer10_inner1.yml --data-root DATA --dataset-class datasets.datasets.TUDatasetInterface --dataset-name PROTEINS --outer-processes 10 --inner-processes 3 --final-training-runs 1 --result-folder RESULTS_DEBUG --debug
 ```
-Whe everything works, remove the ``--debug`` option. This will create 30 processes that will run in parallel the 10 different model selections, i.e, 3 processes for each outer fold.
+When everything works, remove the ``--debug`` option. This will create 30 processes that will run in parallel the 10 different model selections, i.e, 3 processes for each outer fold.
 
 Note that ``device: ``cuda is supported, but only in ``--debug`` mode, i.e., sequential execution. Multiprocessing on GPU is not supported yet, but we are planning to extend the library in this direction. **Contributions are welcome too!**
