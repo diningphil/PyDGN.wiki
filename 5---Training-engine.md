@@ -3,6 +3,8 @@
 To handle various kinds of training loops in a flexible way, we implemented a training engine following the **Observer design pattern**. The training engine is an event dispatcher that triggers the following events at training/inference time:
 
 ```python
+on_fetch_data
+
 on_fit_start
 
 on_fit_end
