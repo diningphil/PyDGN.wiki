@@ -30,9 +30,9 @@ dataset:
           value: 1
 ```
 In particular:
-* root &#8594; the folder in which the dataset will be stored
+* root &#8594; the folder in which the splits or dataset will be stored
 * name &#8594; the name of the dataset
-* class_name &#8594; the class that is responsible for the creation of the dataset
+* class_name &#8594; the class that is responsible for the creation of the splits or dataset
 * splitter &#8594; the class that is responsible for the splitting of the dataset
 * n_inner_folds &#8594; the folds to use for model selection (find the best hyper-parameters). 1 means Hold-out, and >1 means K-fold
 * n_outer_folds &#8594; the folds to use for risk assessment (estimate the model true generalization capabilities). 1 means Hold-out, and >1 means K-fold
