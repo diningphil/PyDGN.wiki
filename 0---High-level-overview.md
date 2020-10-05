@@ -58,24 +58,28 @@ Similarly, we need a YAML configuration for the experiment, where we specify som
 model: models.dgns.ToyDGN.ToyDGN
 experiment: supervised
 higher_results_are_better: True
+log_every: 1
 dataset-getter: datasets.provider.DataProvider
 device: cpu
+num_dataloader_workers: 0
+pin_memory: False
 grid:
   supervised_config:
-    checkpoint: True  # Whether to store the *last* checkpoint to stop and resume experiments 
+    checkpoint: True
     batch_size:
       - 32
+      # - 64
     epochs:
-      - 20
-    dim_embedding:  # optional argument that is passed to ToyDGN
-      - 32
-    num_layers:  # optional argument that is passed to ToyDGN
-      - 2
-    aggregation:  # optional argument that is passed to ToyDGN
+      - 10
+    dim_embedding:
+      - 4
+    num_layers:
+      - 5
+    aggregation:
       - mean
     optimizer:
       -
-        class_name: training.core.callback.optimizer.Optimizer
+        class_name: training.callback.optimizer.Optimizer
         args:
           optimizer_class_name: torch.optim.Adam
           lr: 0.01
@@ -84,28 +88,37 @@ grid:
     scheduler:
       - null
     loss:
-      - training.core.callback.loss.MulticlassClassificationLoss
+      - training.callback.loss.MulticlassClassificationLoss
     scorer:
-      - training.core.callback.score.MulticlassAccuracyScore
+      -
+        class_name: training.callback.score.MultiScore
+        args:
+           # used at model selection time. Should be the one on which to perform early stopping
+           main_scorer: training.callback.score.MulticlassAccuracyScore
+           my_metric2: training.callback.score.Toy1Score
     predictor:
       - models.predictors.GraphPredictor.LinearGraphPredictor
     wrapper:
-      - training.core.engine.TrainingEngine
+      - training.engine.TrainingEngine
+    l2:
+      - 0.
     gradient_clipping:
       - null
     dropout:
       - 0.
     early_stopper:
-      - 
+      -
         class_name:
-          - training.core.callback.early_stopping.PatienceEarlyStopper
+          - training.callback.early_stopping.PatienceEarlyStopper
         args:
           patience:
             - 5
-          # Should be the name of the main scorer
-          monitor: validation_Multiclass Accuracy  # (train_,validation_)[name_of_the_scorer_or_loss_to_monitor]
+          # Should be the name of the main_scorer in MultiScore
+          monitor: validation_Multiclass Accuracy # (train_,validation_)[name_of_the_scorer_or_loss_to_monitor]
           mode: max
-          checkpoint: True  # Whether to store the *best* checkpoint found so far
+          checkpoint: True
+    plotter:
+      - training.callback.plotter.Plotter
     shuffle:
       - True
 ```
