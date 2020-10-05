@@ -6,24 +6,39 @@ Using PyDGN is very simple, and it only requires an initial data preparation ste
 
 To prepare the data necessary for the experiments, we rely on a YAML configuration file like this one:
 ```yaml
-root: DATA
-name: PROTEINS
-class_name: datasets.datasets.TUDataset
-splitter: datasets.splitter.Splitter  # default
-inner_folds: 1
-outer_folds: 10
-seed: 42
-other_args:
-  use_node_attr: False # optional arguments that is passed to TUDataset
+splitter:
+  root: SPLITS/
+  class_name: datasets.splitter.Splitter
+  args:
+    n_outer_folds: 10
+    n_inner_folds: 1
+    seed: 42
+    stratify: True
+    shuffle: True
+    val_ratio: 0.1
+    test_ratio: 0.1
+dataset:
+  root: DATA/
+  class_name: datasets.datasets.TUDataset
+  args:
+    root: DATA/
+    name: NCI1
+  # useful for social datasets with no node features
+  transforms:
+      - class_name: datasets.transforms.ConstantIfEmpty
+        args:
+          value: 1
 ```
 In particular:
 * root &#8594; the folder in which the dataset will be stored
 * name &#8594; the name of the dataset
 * class_name &#8594; the class that is responsible for the creation of the dataset
 * splitter &#8594; the class that is responsible for the splitting of the dataset
-* inner_folds &#8594; the folds to use for model selection (find the best hyper-parameters). 1 means Hold-out, and >1 means K-fold
-* outer_folds &#8594; the folds to use for risk assessment (estimate the model true generalization capabilities). 1 means Hold-out, and >1 means K-fold
+* n_inner_folds &#8594; the folds to use for model selection (find the best hyper-parameters). 1 means Hold-out, and >1 means K-fold
+* n_outer_folds &#8594; the folds to use for risk assessment (estimate the model true generalization capabilities). 1 means Hold-out, and >1 means K-fold
 * seed &#8594; the seed used (it is machine-dependent)
+* val_ratio &#8594; percentage of the training data to extract as a validation set when generating the data splits. This will extract a validation set for both model selection and risk assessment phases, in case one wants to use early stopping (as it usually happens).
+* test_ratio &#8594; percentage of the training data to extract as a test set when generating the data splits
 * other_args &#8594; dictionary that will be passed as part of the kwargs to the dataset class of *class_name*
 * pre_filter &#8594; WORK IN PROGRESS. Should preprocess the data before storing on disk
 * transform &#8594; WORK IN PROGRESS. Should preprocess the data every time a sample is requested
