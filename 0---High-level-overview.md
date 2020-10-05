@@ -145,8 +145,8 @@ In particular, the keys that are necessary for the library to work are:
 All is left is to launch the experiment. Assume we created the splits for a 10-fold risk assessment procedure with an inner hold-out model selection procedure. Then, you can launch your experiments in parallel by simply typing
 
 ```bash
-python Launch_Experiments.py --config-file [your_exp_config_file.yml] --data-splits SPLITS/PROTEINS/PROTEINS_outer10_inner1.yml --data-root DATA --dataset-class datasets.datasets.TUDatasetInterface --dataset-name PROTEINS --outer-processes 10 --inner-processes 3 --final-training-runs 1 --result-folder RESULTS_DEBUG --debug
+python Launch_Experiments.py --config-file [your_exp_config_file.yml] --data-splits SPLITS/NCI1/NCI1_outer10_inner1.splits --data-root DATA --dataset-class datasets.datasets.TUDatasetInterface --dataset-name NCI1 --outer-processes 10 --inner-processes 3 --final-training-runs 1 --result-folder RESULTS_DEBUG --debug
 ```
 When everything works, remove the ``--debug`` option. This will create 30 processes that will run in parallel the 10 different model selections, i.e, 3 processes for each outer fold.
 
-Note that ``device: ``cuda is supported, but only in ``--debug`` mode, i.e., sequential execution. Multiprocessing on GPU is not supported yet, but we are planning to extend the library in this direction. **Contributions are welcome too!**
+Note that ``device: ``cuda is supported only in sequential execution. Multiprocessing on GPU is not supported yet, but we are planning to extend the library in this direction. **Contributions are welcome too!**
