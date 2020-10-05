@@ -149,4 +149,4 @@ python Launch_Experiments.py --config-file [your_exp_config_file.yml] --data-spl
 ```
 When everything works, remove the ``--debug`` option. This will create 30 processes that will run in parallel the 10 different model selections, i.e, 3 processes for each outer fold.
 
-Note that ``device: ``cuda is supported only in sequential execution. Multiprocessing on GPU is not supported yet, but we are planning to extend the library in this direction.
+Note that ``device: cuda:[n]`` is supported only in sequential execution. Multiprocessing on GPU is not supported yet, but we are planning to extend the library in this direction.
