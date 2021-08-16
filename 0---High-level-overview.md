@@ -8,7 +8,7 @@ To prepare the data necessary for the experiments, we rely on a YAML configurati
 ```yaml
 splitter:
   root: SPLITS/
-  class_name: datasets.splitter.Splitter
+  class_name: pydgn.datasets.splitter.Splitter
   args:
     n_outer_folds: 10
     n_inner_folds: 1
@@ -19,13 +19,13 @@ splitter:
     test_ratio: 0.1
 dataset:
   root: DATA/
-  class_name: datasets.datasets.TUDataset
+  class_name:  pydgn.datasets.datasets.TUDataset
   args:
     root: DATA/
     name: NCI1
   # useful for social datasets with no node features
   transforms:
-      - class_name: datasets.transforms.ConstantIfEmpty
+      - class_name:  pydgn.datasets.transforms.ConstantIfEmpty
         args:
           value: 1
 ```
