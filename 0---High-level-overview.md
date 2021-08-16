@@ -55,22 +55,23 @@ If you change some options in the dataset configuration file, e.g. ``other_args`
 Similarly, we need a YAML configuration for the experiment, where we specify some meta-level information as well as all the configurations that should be tried during model selection:
 
 ```yaml
-model: pydgn.models.dgns.ToyDGN.ToyDGN
-experiment: supervised
+model: pydgn.model.dgn.toy_dgn.ToyDGN
+experiment: pydgn.experiment.supervised_task.SupervisedTask
 higher_results_are_better: True
 log_every: 1
-dataset-getter: datasets.provider.DataProvider
-device: cpu
-num_dataloader_workers: 0
-pin_memory: False
+dataset_getter: pydgn.data.provider.DataProvider
+device: cuda
+num_dataloader_workers: 3  # > 0 only with --debug option and GPU device
+pin_memory: True  # True only with --debug option and GPU device
+seed: 42
 grid:
   supervised_config:
     checkpoint: True
     batch_size:
       - 32
-      # - 64
+      - 64
     epochs:
-      - 10
+      - 3
     dim_embedding:
       - 4
     num_layers:
@@ -78,8 +79,7 @@ grid:
     aggregation:
       - mean
     optimizer:
-      -
-        class_name: training.callback.optimizer.Optimizer
+      - class_name: pydgn.training.callback.optimizer.Optimizer
         args:
           optimizer_class_name: torch.optim.Adam
           lr: 0.01
@@ -88,18 +88,18 @@ grid:
     scheduler:
       - null
     loss:
-      - training.callback.loss.MulticlassClassificationLoss
+      - pydgn.training.callback.loss.MulticlassClassificationLoss
     scorer:
-      -
-        class_name: training.callback.score.MultiScore
+      #- pydgn.training.callback.score.MulticlassAccuracyScore
+      - class_name: pydgn.training.callback.score.MultiScore
         args:
-           # used at model selection time. Should be the one on which to perform early stopping
-           main_scorer: training.callback.score.MulticlassAccuracyScore
-           my_metric2: training.callback.score.Toy1Score
+          # used at model selection time. Should be the one on which to perform early stopping
+          main_scorer: pydgn.training.callback.score.MulticlassAccuracyScore
+          my_metric2: pydgn.training.callback.score.Toy1Score
     predictor:
-      - models.predictors.GraphPredictor.LinearGraphPredictor
+      - pydgn.model.predictor.graph_predictor.LinearGraphPredictor
     wrapper:
-      - training.engine.TrainingEngine
+      - pydgn.training.engine.TrainingEngine
     l2:
       - 0.
     gradient_clipping:
@@ -107,9 +107,8 @@ grid:
     dropout:
       - 0.
     early_stopper:
-      -
-        class_name:
-          - training.callback.early_stopping.PatienceEarlyStopper
+      - class_name:
+          - pydgn.training.callback.early_stopping.PatienceEarlyStopper
         args:
           patience:
             - 5
@@ -118,7 +117,7 @@ grid:
           mode: max
           checkpoint: True
     plotter:
-      - training.callback.plotter.Plotter
+      - pydgn.training.callback.plotter.Plotter
     shuffle:
       - True
 ```
