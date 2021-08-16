@@ -29,6 +29,8 @@ on_eval_batch_start
     
 on_eval_batch_end
 
+on_forward
+
 on_backward
 
 on_compute_metrics
