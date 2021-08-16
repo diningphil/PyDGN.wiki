@@ -6,7 +6,7 @@ This is a Python library to easily experiment with [Deep Graph Networks](https:/
 
 It helps you:
 * Perform data preprocessing and splitting according to **hold-out** or **k-fold** strategies.
-* Automatically run your experiments **in parallel** (CPU) without re-writing the same **model selection** & **risk assessment** code every time. The library supports sequential execution on a single GPU.
+* Automatically run your experiments **in parallel** (CPU and GPU) without re-writing the same **model selection** & **risk assessment** code every time.
 * Define the kind of experiment you would like to run. We already implemented experiments to perform **supervised**, **semi-supervised** and **incremental** learning. **Unsupervised** learning is straightforward: it can be seen as a supervised learning experiment where the final score is not computed based on target labels. 
 * Define your favorite **DGN** to produce node embeddings, and combine it with a standard machine learning **Predictor** to solve classification and regression tasks.
 
