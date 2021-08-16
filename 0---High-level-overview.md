@@ -40,8 +40,8 @@ In particular:
 * val_ratio &#8594; percentage of the training data to extract as a validation set when generating the data splits. This will extract a validation set for both model selection and risk assessment phases, in case one wants to use early stopping (as it usually happens).
 * test_ratio &#8594; percentage of the training data to extract as a test set when generating the data splits
 * other_args &#8594; dictionary that will be passed as part of the kwargs to the dataset class of *class_name*
-* pre_filter &#8594; WORK IN PROGRESS. Should preprocess the data before storing on disk
-* transform &#8594; WORK IN PROGRESS. Should preprocess the data every time a sample is requested
+* pre_filter &#8594; preprocess the data before storing on disk (same semantic as Pytorch Geometric)
+* transform &#8594; preprocess the data every time a sample is requested (same semantic as Pytorch Geometric)
 
 
 Note that this will also create a ``SPLITS`` folder in which the splits indices will be saved. This folder is created in the PyDGN repository path to allow for the easy commit of the splits.
@@ -49,13 +49,13 @@ Note that this will also create a ``SPLITS`` folder in which the splits indices 
 At this point, it is sufficient to run ``python PrepareDataset.py --config-file [your-config-file.yml]`` to create the dataset and the splits.
 
 ### Important Remark 
-If you change some options in the dataset configuration file, e.g. ``other_args``, you have to delete the dataset folder before running the command, otherwise the dataset will not be processed again.
+If you change some options in the dataset configuration file, e.g. ``other_args``, you have to delete the dataset folder before running the command, otherwise the dataset will not be processed again. The same goes for the data splits.
 
 ## Step 2: Experiment configuration
 Similarly, we need a YAML configuration for the experiment, where we specify some meta-level information as well as all the configurations that should be tried during model selection:
 
 ```yaml
-model: models.dgns.ToyDGN.ToyDGN
+model: pydgn.models.dgns.ToyDGN.ToyDGN
 experiment: supervised
 higher_results_are_better: True
 log_every: 1
