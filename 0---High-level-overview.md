@@ -24,7 +24,7 @@ dataset:
     root: DATA/
     name: NCI1
   # useful for social datasets with no node features
-  transforms:
+  transform: # similarly for pre_transform
       - class_name:  pydgn.datasets.transforms.ConstantIfEmpty
         args:
           value: 1
